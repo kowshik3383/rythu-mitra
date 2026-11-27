@@ -1,0 +1,130 @@
+{
+  "labels": [
+    "chilli_cercospora",
+    "chilli_healthy",
+    "chilli_mildew",
+    "chilli_other",
+    "cotton_alternaria",
+    "cotton_blight",
+    "cotton_fusarium",
+    "cotton_healthy",
+    "cotton_verticillium"
+  ],
+  "width": 96,
+  "height": 96,
+  "threshold": 0.8,
+  "margin": 0.15,
+  "model_sha256": "b40d77487709a9fd683d89cad247fd7075128081fd5cf11a9caff55f91f5e0ee",
+  "dropped_near_or_exact_duplicates": {
+    "cotton_alternaria": 13,
+    "cotton_blight": 40,
+    "cotton_fusarium": 59,
+    "cotton_healthy": 179,
+    "cotton_verticillium": 71,
+    "chilli_cercospora": 2,
+    "chilli_mildew": 1
+  },
+  "training_n": 1056,
+  "validation": {
+    "known_n": 200,
+    "top1_correct": 178,
+    "top1_accuracy": 0.89,
+    "accepted_known": 172,
+    "correct_accepted": 162,
+    "out_of_scope_n": 42,
+    "accepted_out_of_scope": 4,
+    "per_class": {
+      "chilli_cercospora": {
+        "n": 23,
+        "correct": 18,
+        "accepted_correct": 16
+      },
+      "chilli_healthy": {
+        "n": 10,
+        "correct": 6,
+        "accepted_correct": 3
+      },
+      "chilli_mildew": {
+        "n": 15,
+        "correct": 14,
+        "accepted_correct": 14
+      },
+      "cotton_alternaria": {
+        "n": 24,
+        "correct": 23,
+        "accepted_correct": 20
+      },
+      "cotton_blight": {
+        "n": 27,
+        "correct": 24,
+        "accepted_correct": 21
+      },
+      "cotton_fusarium": {
+        "n": 42,
+        "correct": 39,
+        "accepted_correct": 37
+      },
+      "cotton_healthy": {
+        "n": 23,
+        "correct": 23,
+        "accepted_correct": 23
+      },
+      "cotton_verticillium": {
+        "n": 36,
+        "correct": 31,
+        "accepted_correct": 28
+      }
+    }
+  },
+  "test": {
+    "known_n": 200,
+    "top1_correct": 174,
+    "top1_accuracy": 0.87,
+    "accepted_known": 171,
+    "correct_accepted": 160,
+    "out_of_scope_n": 42,
+    "accepted_out_of_scope": 4,
+    "per_class": {
+      "chilli_cercospora": {
+        "n": 22,
+        "correct": 16,
+        "accepted_correct": 14
+      },
+      "chilli_healthy": {
+        "n": 11,
+        "correct": 4,
+        "accepted_correct": 2
+      },
+      "chilli_mildew": {
+        "n": 15,
+        "correct": 15,
+        "accepted_correct": 14
+      },
+      "cotton_alternaria": {
+        "n": 24,
+        "correct": 21,
+        "accepted_correct": 18
+      },
+      "cotton_blight": {
+        "n": 27,
+        "correct": 23,
+        "accepted_correct": 19
+      },
+      "cotton_fusarium": {
+        "n": 42,
+        "correct": 38,
+        "accepted_correct": 38
+      },
+      "cotton_healthy": {
+        "n": 23,
+        "correct": 23,
+        "accepted_correct": 23
+      },
+      "cotton_verticillium": {
+        "n": 36,
+        "correct": 34,
+        "accepted_correct": 32
+      }
+    }
+  }
+}

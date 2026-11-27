@@ -1,0 +1,7 @@
+project_id = "rythu-mitra"
+
+[auth]
+enable_anonymous_sign_ins = true
+
+[functions.ingest-forecast-push]
+verify_jwt = false

@@ -1,0 +1,31 @@
+name: Mandi job fallback
+on:
+  schedule:
+    - cron: '0 14,15 * * *'
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [daily, receipts]
+        default: daily
+        required: true
+permissions: {}
+jobs:
+  invoke:
+    if: vars.MANDI_ACTIONS_CRON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      JOB_URL: ${{ vars.MANDI_FUNCTION_URL }}
+      JOB_SECRET: ${{ secrets.MANDI_JOB_SECRET }}
+      JOB_MODE: ${{ github.event.inputs.mode || (github.event.schedule == '0 14,15 * * *' && 'daily' || 'receipts') }}
+    steps:
+      - name: Invoke the Edge Function
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$JOB_URL" && test -n "$JOB_SECRET"
+          curl --fail-with-body --silent --show-error --max-time 145 \
+            -X POST "$JOB_URL" -H "x-job-secret: $JOB_SECRET" -H 'Content-Type: application/json' \
+            --data "{\"mode\":\"$JOB_MODE\"}"
