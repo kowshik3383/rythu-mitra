@@ -1,0 +1,69 @@
+name: Android offline preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CI: '1'
+      RYTHU_OFFLINE_PREVIEW: '1'
+      JAVA_TOOL_OPTIONS: '-Dfile.encoding=UTF-8'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Check source
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+      - name: Generate the native preview project
+        run: npx expo prebuild --platform android --no-install --clean
+      - name: Install required Android SDK components
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
+      - name: Build the standalone preview APK
+        working-directory: android
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon --max-workers=3 \
+            '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
+            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Verify package, signature and offline assets
+        shell: bash
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > apk-badging.txt
+          grep -F "package: name='com.kowshik3383.rythumitra.preview'" apk-badging.txt
+          unzip -Z1 "$apk" > apk-files.txt
+          grep -E '\.tflite$' apk-files.txt
+          grep -E '\.mp3$' apk-files.txt > apk-audio.txt
+          test "$(wc -l < apk-audio.txt)" -ge 60
+          mkdir -p preview
+          cp "$apk" preview/rythu-mitra-android-preview.apk
+          (cd preview && sha256sum rythu-mitra-android-preview.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rythu-mitra-android-preview
+          path: preview/
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
