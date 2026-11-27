@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/android-preview.yml'
+      - '.github/gradle/preview.init.gradle'
       - 'app.config.ts'
       - 'package.json'
       - 'package-lock.json'
@@ -50,7 +51,7 @@ jobs:
       - name: Build the standalone preview APK
         working-directory: android
         run: |
-          ./gradlew :app:assembleRelease --no-daemon --max-workers=3 \
+          ./gradlew -I ../.github/gradle/preview.init.gradle :app:assembleRelease --no-daemon --max-workers=3 \
             '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
             -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - name: Verify package, signature and offline assets
