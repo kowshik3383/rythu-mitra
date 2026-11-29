@@ -9,7 +9,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: offlinePreview ? 'Rythu Mitra Preview' : 'Rythu Mitra',
     slug: 'rythu-mitra',
-    version: '0.1.0',
+    version: '0.2.0',
     scheme: offlinePreview ? 'rythumitrapreview' : 'rythumitra',
     platforms: ['android'],
     orientation: 'portrait',
@@ -18,6 +18,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       ...config.android,
       package: offlinePreview ? 'com.kowshik3383.rythumitra.preview' : 'com.kowshik3383.rythumitra',
+      ...(offlinePreview ? { versionCode: 2 } : {}),
       allowBackup: false,
       blockedPermissions: ['android.permission.RECORD_AUDIO'],
       ...(!offlinePreview && existsSync(googleServicesFile) ? { googleServicesFile } : {}),

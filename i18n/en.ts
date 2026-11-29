@@ -1,5 +1,8 @@
 export const en = {
   brand: 'Rythu Mitra', prices: 'Prices', alerts: 'Alerts', help: 'How it works', scan: 'Scan', settings: 'Settings',
+  welcomeTitle: 'Smart farming tools', welcomeAccent: 'for every farmer',
+  welcomeBody: 'Hear mandi prices and check crop leaves with a photo.', getStarted: 'Get started',
+  zoomIn: 'Zoom in on leaf photo', zoomOut: 'Zoom out of leaf photo',
   selectCrop: 'Crop', selectMandi: 'Mandi', chilli: 'Chilli', cotton: 'Cotton', chooseMandi: 'Choose a mandi',
   noMarkets: 'No mandis available yet. Connect to load mandi prices.',
   todayPrice: 'Today’s modal price', previousPrice: 'Last reported modal price', unit: 'per quintal',

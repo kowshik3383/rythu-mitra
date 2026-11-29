@@ -55,3 +55,13 @@ Official references: [Agmarknet](https://data.gov.in/catalog/current-daily-price
 The app checks Android speech voices at launch. Telugu playback uses `te-IN` when available. Bundled Telugu clips cover Help, voice test, prices, alert history, and scan outcomes. Price playback composes digit and place-value clips. The pilot clips were generated offline with eSpeak NG Telugu and encode only the script text. Regenerate with `node --experimental-strip-types scripts/generate-voice.mjs` plus `espeak-ng` and `ffmpeg`. Replace or approve each spoken clip after native Telugu review. Market names are displayed as published in Agmarknet.
 
 Local checks passed for the Expo Android export and native prebuild, app type checking, forecast and voice tests, schema/RLS on a local PostgreSQL runtime, and model inference under LiteRT 1.4.0. Run `npm run typecheck`,  `npm test` and `npx expo export --platform android`. Check the Edge Function with `deno check --node-modules-dir=none supabase/functions/ingest-forecast-push/index.ts`. Before public release, complete the Android device checks, verify the live data and push path, have a native Telugu speaker review the strings and audio, have an agricultural extension reviewer approve the remedies, and complete the field pilot.
+
+## Photography
+
+Rythu Mitra bundles resized real photographs for its welcome screen, mandi header, Scan backdrop and crop selectors. The photos are available offline. The decorative field pictures illustrate farming. Mandi prices and leaf scan results come from their own data and inputs. [Pexels License](https://www.pexels.com/license/)
+
+- Welcome tractor · [Jannis Knorr](https://www.pexels.com/photo/green-tractor-parked-on-hayfield-5018415/)
+- Sunset crops · [Hert Niks](https://www.pexels.com/photo/cropland-with-wheat-at-sunset-26763448/)
+- Aerial field · [Mark Stebnicki](https://www.pexels.com/photo/aerial-view-of-a-field-during-harvest-18900720/)
+- Chilli · [Ellie Burgin](https://www.pexels.com/photo/close-up-shot-of-chili-peppers-10614246/)
+- Cotton · [Shree_clips B](https://www.pexels.com/photo/close-up-of-cotton-plant-in-bloom-outdoors-35147220/)

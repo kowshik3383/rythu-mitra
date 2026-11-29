@@ -15,7 +15,7 @@ export default function Help() {
         <IconButton label={`${t.listen}. ${line}`} icon="volume-high" onPress={() => void speak(line, preferences.language, [`how-${index}`])} />
       </View>
     </Card>)}
-    <View style={styles.footer}><Icon name="information-circle-outline" size={21} /><View style={styles.text}><Note>{t.dataNote}</Note></View></View>
+    <Card><View style={styles.footer}><Icon name="information-circle-outline" size={21} /><View style={styles.text}><Note>{t.dataNote}</Note></View></View></Card>
   </Page>;
 }
 const styles = StyleSheet.create({

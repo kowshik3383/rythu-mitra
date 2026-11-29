@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Chart } from '../../components/chart';
-import { MarketFields } from '../../components/market-fields';
-import { Busy, Button, Card, Copy, IconButton, Label, Note, Page, colors, row } from '../../components/ui';
+import { MandiField } from '../../components/market-fields';
+import { CropChips } from '../../components/crop-chips';
+import { farmPhotos } from '../../components/farm-photos';
+import { Button, Card, Copy, Icon, IconButton, Label, Note, Page, colors, row } from '../../components/ui';
 import { te } from '../../i18n/te';
 import { useApp } from '../../lib/app-state';
 import { keys, readCache, writeCache } from '../../lib/cache';
@@ -56,27 +59,43 @@ export default function Prices() {
   useFocusEffect(useCallback(() => { void refresh(); return () => { ++request.current; }; }, [refresh]));
 
   function refreshAll() { void refreshMarkets(); void refresh(); }
-  return <Page brand={t.brand} title={t.prices} refreshing={busy} onRefresh={refreshAll}>
-    <Card><MarketFields crop={crop} mandi={mandi} onChange={(nextCrop, nextMandi) => setSelection({ crop: nextCrop, mandi: nextMandi })} /></Card>
+
+  const header = <>
+    <MandiField crop={crop} mandi={mandi} glass onChange={(nextMandi) => setSelection({ crop, mandi: nextMandi })} />
+    <View style={styles.priceGlass}>
+      <Image style={styles.fillImage} source={farmPhotos.sunset} resizeMode="cover" blurRadius={14} accessible={false} />
+      <LinearGradient colors={['rgba(18,34,19,0.61)', 'rgba(10,28,15,0.92)']} style={StyleSheet.absoluteFill} />
+      {current ? <>
+        <Text style={styles.heroLabel}>{current.date === today ? t.todayPrice : t.previousPrice}</Text>
+        <View style={row}>
+          <Text style={styles.price}>₹{formatNumber(current.modal)}</Text>
+          <IconButton icon="volume-high" accent label={t.listen} onPress={() => {
+            void speak(`${te[crop]} ${te.unit} ${formatNumber(current.modal)} ${te.rupees}`, 'te', [crop, 'per-quintal', ...numberClips(current.modal), 'rupees']);
+          }} />
+        </View>
+        <Text style={styles.heroLabel}>{t.unit} · {prettyDay(current.date, locale)}</Text>
+      </> : <View style={row}>
+        <View style={styles.priceIcon}><Icon name="pricetag-outline" color={colors.forest} /></View>
+        <Text style={styles.emptyPrice} accessibilityLiveRegion="polite">{busy ? t.loading : mandi ? t.noPrices : t.noMarkets}</Text>
+      </View>}
+    </View>
+  </>;
+
+  return <Page brand={t.brand} title={t.prices} refreshing={busy} onRefresh={refreshAll} header={header}
+    headerAction={<Image source={farmPhotos[crop]} style={styles.cropAvatar} resizeMode="cover" accessible={false} />}>
+    <CropChips crop={crop} onChange={(nextCrop) => setSelection({ crop: nextCrop, mandi: nextCrop === crop ? mandi : null })} />
     {(failed || marketsFailed) && <Card>
       <Copy>{snapshot ? t.offline : t.unavailable}</Copy>
       <Button label={t.retry} kind="secondary" icon="refresh" onPress={refreshAll} />
     </Card>}
-    {busy && !snapshot && <Busy label={t.loading} />}
-    {current ? <View style={styles.hero}>
-      <Text style={styles.heroLabel}>{current.date === today ? t.todayPrice : t.previousPrice}</Text>
-      <View style={row}>
-        <Text style={styles.price}>₹{formatNumber(current.modal)}</Text>
-        <IconButton icon="volume-high" accent label={t.listen} onPress={() => {
-          void speak(`${te[crop]} ${te.unit} ${formatNumber(current.modal)} ${te.rupees}`, 'te', [crop, 'per-quintal', ...numberClips(current.modal), 'rupees']);
-        }} />
-      </View>
-      <Text style={styles.heroLabel}>{t.unit} · {prettyDay(current.date, locale)}</Text>
-    </View> : !busy && <Card><Copy>{mandi ? t.noPrices : t.noMarkets}</Copy></Card>}
     {snapshot && <>
       <Note>{t.lastUpdated} · {prettyTime(snapshot.updatedAt, locale)}</Note>
       <Card>
-        <Label>{t.priceHistory}</Label>
+        <View style={styles.historyArt}>
+          <Image source={farmPhotos.field} style={styles.fillImage} resizeMode="cover" accessible={false} />
+          <LinearGradient colors={['rgba(8,27,14,0.08)', 'rgba(8,27,14,0.88)']} style={StyleSheet.absoluteFill} />
+          <Text accessibilityRole="header" style={styles.historyTitle}>{t.priceHistory}</Text>
+        </View>
         {snapshot.prices.length ? <Chart points={snapshot.prices.map((price) => ({ date: price.date, value: price.modal }))}
           start={dayOffset(indiaDay(new Date(snapshot.updatedAt)), -29)} end={indiaDay(new Date(snapshot.updatedAt))} locale={locale} label={t.priceHistory} /> : <Note>{t.noHistory}</Note>}
       </Card>
@@ -100,8 +119,15 @@ export default function Prices() {
   </Page>;
 }
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.forest, borderRadius: 20, padding: 19, gap: 7 },
-  heroLabel: { color: '#E2F0DC', fontSize: 16, fontWeight: '600' },
-  price: { color: colors.paper, fontSize: 38, fontWeight: '800', flex: 1 },
+  fillImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  priceGlass: { backgroundColor: colors.forest, borderColor: 'rgba(255,255,255,0.58)', borderWidth: 1,
+    borderRadius: 26, padding: 18, gap: 6, overflow: 'hidden', minHeight: 100, justifyContent: 'center' },
+  heroLabel: { color: '#FAFBEF', fontSize: 15, fontWeight: '600' },
+  price: { color: colors.paper, fontSize: 41, fontWeight: '800', flex: 1 },
+  emptyPrice: { flex: 1, color: colors.paper, fontSize: 16, lineHeight: 26, fontWeight: '600' },
+  priceIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
+  cropAvatar: { width: 49, height: 49, marginTop: 3, borderRadius: 25, borderWidth: 2, borderColor: colors.paper },
+  historyArt: { minHeight: 104, borderRadius: 19, overflow: 'hidden', justifyContent: 'flex-end', padding: 14, backgroundColor: colors.forest },
+  historyTitle: { color: colors.paper, fontSize: 20, fontWeight: '700' },
   forecastRow: { ...row, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.line },
 });

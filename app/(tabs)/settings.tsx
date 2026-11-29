@@ -38,6 +38,6 @@ export default function Settings() {
       <Button label={t.clearCache} icon="trash-outline" kind="secondary" onPress={() => void clearCache().then(() => setCacheStatus('cleared'), () => setCacheStatus('error'))} />
       {cacheStatus && <Note>{cacheStatus === 'cleared' ? t.cacheCleared : t.unavailable}</Note>}
     </Card>
-    <Note>{t.version} {Constants.expoConfig?.version ?? '0.1.0'}</Note>
+    <Note>{t.version} {Constants.expoConfig?.version ?? '0.2.0'}</Note>
   </Page>;
 }

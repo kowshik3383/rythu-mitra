@@ -29,7 +29,7 @@ export default function TabsLayout() {
         onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
         style={[styles.tab, center && styles.centerTab]}>
         <View style={[styles.icon, focused && styles.selected, center && styles.center, center && focused && styles.centerSelected]}>
-          <Icon name={tab.icon} size={center ? 34 : 24} color={focused || center ? colors.forest : colors.muted} />
+          <Icon name={tab.icon} size={center ? 31 : 23} color={focused || center ? colors.forest : colors.muted} />
         </View>
         <Text style={[styles.caption, (focused || center) && styles.emphasised]}>{t[tab.key]}</Text>
       </Pressable>;
@@ -39,13 +39,13 @@ export default function TabsLayout() {
   </Tabs>;
 }
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: 5, backgroundColor: colors.paper, borderTopWidth: 1, borderTopColor: colors.line },
-  tab: { flex: 1, minWidth: 48, minHeight: 64, alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: 2, paddingBottom: 3 },
-  centerTab: { flex: 1.24, marginTop: -19 },
+  bar: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: 7, backgroundColor: colors.paper, borderTopWidth: 1, borderTopColor: colors.line },
+  tab: { flex: 1, minWidth: 48, minHeight: 58, alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: 2, paddingBottom: 3 },
+  centerTab: { flex: 1.24, marginTop: -21 },
   icon: { width: 48, height: 31, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   selected: { backgroundColor: colors.soft },
   center: { height: 55, width: 55, borderRadius: 28, backgroundColor: colors.gold, borderColor: colors.paper, borderWidth: 3, elevation: 3 },
   centerSelected: { borderColor: colors.forest },
-  caption: { fontSize: 11, lineHeight: 15, textAlign: 'center', color: colors.muted, marginTop: 1 },
+  caption: { fontSize: 11.5, lineHeight: 15, textAlign: 'center', color: colors.muted, marginTop: 1 },
   emphasised: { color: colors.forest, fontWeight: '800' },
 });

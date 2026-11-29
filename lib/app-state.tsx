@@ -8,8 +8,8 @@ import { channel, notificationPermission, requestNotificationAccess, syncDevice 
 import { initVoice } from './voice';
 import type { Crop, Market } from './types';
 
-type Preferences = { language: Language; crop: Crop; mandi: string | null; notifications: boolean; prompted: boolean };
-const defaults: Preferences = { language: 'te', crop: 'chilli', mandi: null, notifications: true, prompted: false };
+type Preferences = { language: Language; crop: Crop; mandi: string | null; notifications: boolean; prompted: boolean; welcomeSeen: boolean };
+const defaults: Preferences = { language: 'te', crop: 'chilli', mandi: null, notifications: true, prompted: false, welcomeSeen: false };
 type Permission = Awaited<ReturnType<typeof notificationPermission>>;
 type State = {
   preferences: Preferences; t: typeof languages.te; locale: string; markets: Market[]; marketsFailed: boolean;
@@ -79,7 +79,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let mounted = true;
     Promise.all([readCache<Preferences>(keys.preferences), readCache<Market[]>(keys.catalogue)]).then(([stored, catalogue]) => {
       if (!mounted) return;
-      preferencesRef.current = { ...defaults, ...stored };
+      preferencesRef.current = { ...defaults, ...stored, welcomeSeen: stored?.welcomeSeen ?? (stored !== null) };
       setPreferences(preferencesRef.current);
       setMarkets(catalogue ?? []);
       setReady(true);

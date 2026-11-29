@@ -2,6 +2,7 @@ import { Stack, router, useRootNavigationState } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useRef } from 'react';
+import { Welcome } from '../components/welcome';
 import { AppProvider } from '../lib/app-state';
 
 export default function RootLayout() {
@@ -16,5 +17,5 @@ export default function RootLayout() {
       void Notifications.clearLastNotificationResponseAsync();
     }
   }, [navigationKey, response]);
-  return <AppProvider><StatusBar style="dark" /><Stack screenOptions={{ headerShown: false }} /></AppProvider>;
+  return <AppProvider><StatusBar style="light" /><Stack screenOptions={{ headerShown: false }} /><Welcome /></AppProvider>;
 }

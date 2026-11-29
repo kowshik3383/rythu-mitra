@@ -2,6 +2,9 @@ import type { Strings } from './en';
 
 export const te: Strings = {
   brand: 'రైతు మిత్ర', prices: 'ధరలు', alerts: 'అలర్ట్‌లు', help: 'ఎలా పనిచేస్తుంది', scan: 'స్కాన్', settings: 'సెట్టింగ్స్',
+  welcomeTitle: 'రైతుల కోసం', welcomeAccent: 'తెలివైన సాధనాలు',
+  welcomeBody: 'మండి ధరలు వినండి. ఆకు ఫోటోతో పంట తెగుళ్లను పరిశీలించండి.', getStarted: 'ప్రారంభించండి',
+  zoomIn: 'ఆకు ఫోటోను పెద్దగా చూడండి', zoomOut: 'ఆకు ఫోటోను చిన్నగా చూడండి',
   selectCrop: 'పంట', selectMandi: 'మండి', chilli: 'మిర్చి', cotton: 'పత్తి', chooseMandi: 'మండిని ఎంచుకోండి',
   noMarkets: 'మండీల వివరాలు ఇంకా లేవు. ధరలు చూడటానికి ఇంటర్నెట్‌కు కనెక్ట్ చేయండి.',
   todayPrice: 'ఈరోజు సాధారణ ధర', previousPrice: 'చివరిగా నమోదైన సాధారణ ధర', unit: 'క్వింటాలుకు',
