@@ -8,6 +8,7 @@ export const te: Strings = {
   selectCrop: 'పంట', selectMandi: 'మండి', chilli: 'మిర్చి', cotton: 'పత్తి', chooseMandi: 'మండిని ఎంచుకోండి',
   noMarkets: 'మండీల వివరాలు ఇంకా లేవు. ధరలు చూడటానికి ఇంటర్నెట్‌కు కనెక్ట్ చేయండి.',
   todayPrice: 'ఈరోజు సాధారణ ధర', previousPrice: 'చివరిగా నమోదైన సాధారణ ధర', unit: 'క్వింటాలుకు',
+  reportedOn: 'నమోదైన తేదీ', savedPrices: 'సేవ్ చేసిన ధరలు చూసిన సమయం', pricesChecked: 'ధరలు చూసిన సమయం', priceUnavailable: 'ధరలు అందుబాటులో లేవు',
   priceHistory: 'గత 30 రోజులు', forecast: 'వచ్చే 7 రోజుల అంచనా', estimate: 'ఇది అంచనా మాత్రమే. అసలు ధర మారవచ్చు.',
   range: 'ధర అంచనా పరిధి', pastBand: 'రంగు వేసిన భాగం ధర అంచనా పరిధిని చూపుతుంది.', noForecast: 'అంచనా వేయడానికి మరికొన్ని రోజుల ధరలు కావాలి.',
   noHistory: 'గత 30 రోజుల్లో ధరలు నమోదు కాలేదు.', noPrices: 'ఈ ఎంపికకు ఇంకా ధర నమోదు కాలేదు.', lastUpdated: 'చివరిగా నవీకరించిన సమయం',

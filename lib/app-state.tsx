@@ -12,7 +12,7 @@ type Preferences = { language: Language; crop: Crop; mandi: string | null; notif
 const defaults: Preferences = { language: 'te', crop: 'chilli', mandi: null, notifications: true, prompted: false, welcomeSeen: false };
 type Permission = Awaited<ReturnType<typeof notificationPermission>>;
 type State = {
-  preferences: Preferences; t: typeof languages.te; locale: string; markets: Market[]; marketsFailed: boolean;
+  preferences: Preferences; t: typeof languages.te; locale: string; markets: Market[]; marketsLoading: boolean; marketsFailed: boolean;
   refreshMarkets: () => Promise<void>; update: (patch: Partial<Preferences>) => void; cacheVersion: number;
   clearCache: () => Promise<void>; permission: Permission; allowNotifications: () => Promise<void>; syncFailed: boolean;
 };
@@ -23,6 +23,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const preferencesRef = useRef(defaults);
   const [ready, setReady] = useState(false);
   const [markets, setMarkets] = useState<Market[]>([]);
+  const [marketsLoading, setMarketsLoading] = useState(true);
   const [marketsFailed, setMarketsFailed] = useState(false);
   const [permission, setPermission] = useState<Permission>('undetermined' as Permission);
   const [syncFailed, setSyncFailed] = useState(false);
@@ -40,6 +41,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const refreshMarkets = useCallback(async () => {
     const epoch = cacheEpoch.current;
+    setMarketsLoading(true);
     try {
       const next = await listMarkets();
       if (epoch !== cacheEpoch.current) return;
@@ -48,6 +50,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await writeCache(keys.catalogue, next).catch(console.warn);
     } catch {
       if (epoch === cacheEpoch.current) setMarketsFailed(true);
+    } finally {
+      if (epoch === cacheEpoch.current) setMarketsLoading(false);
     }
   }, []);
 
@@ -110,12 +114,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   async function clearCache() {
     ++cacheEpoch.current;
     setMarkets([]);
+    setMarketsLoading(false);
+    setMarketsFailed(false);
     setCacheVersion((version) => version + 1);
     await clearMarketCache();
   }
 
   if (!ready) return null;
-  return <Context.Provider value={{ preferences, t: languages[preferences.language], locale: preferences.language === 'te' ? 'te-IN' : 'en-IN', markets, marketsFailed, refreshMarkets, update, cacheVersion, clearCache, permission, allowNotifications, syncFailed }}>
+  return <Context.Provider value={{ preferences, t: languages[preferences.language], locale: preferences.language === 'te' ? 'te-IN' : 'en-IN', markets, marketsLoading, marketsFailed, refreshMarkets, update, cacheVersion, clearCache, permission, allowNotifications, syncFailed }}>
     {children}
   </Context.Provider>;
 }

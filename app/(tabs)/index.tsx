@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { AppState, Image, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Chart } from '../../components/chart';
 import { MandiField } from '../../components/market-fields';
@@ -11,52 +11,61 @@ import { te } from '../../i18n/te';
 import { useApp } from '../../lib/app-state';
 import { keys, readCache, writeCache } from '../../lib/cache';
 import { dayOffset, formatNumber, indiaDay, prettyDay, prettyTime } from '../../lib/dates';
+import { loadMarketPrice, priceQuote } from '../../lib/market-price';
 import { marketSnapshot } from '../../lib/supabase';
 import { speak, numberClips } from '../../lib/voice';
 import type { CachedSnapshot, Crop } from '../../lib/types';
 
 export default function Prices() {
-  const { t, preferences, locale, markets, refreshMarkets, marketsFailed, cacheVersion } = useApp();
+  const { t, preferences, locale, markets, refreshMarkets, marketsLoading, marketsFailed, cacheVersion } = useApp();
   const [selection, setSelection] = useState<{ crop: Crop; mandi: string | null } | null>(null);
   const crop = selection?.crop ?? preferences.crop;
   const mandi = (selection ? selection.mandi : preferences.mandi) ?? markets.find((market) => market.crop === crop)?.mandi ?? null;
-  const [result, setResult] = useState<{ key: string; snapshot: CachedSnapshot } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [result, setResult] = useState<{
+    scope: string; snapshot: CachedSnapshot | null; source: 'saved' | 'online'; busy: boolean; failed: boolean;
+  } | null>(null);
   const request = useRef(0);
   const key = mandi ? keys.snapshot(crop, mandi) : '';
-  const snapshot = result?.key === key ? result.snapshot : null;
+  const scope = `${cacheVersion}|${key}`;
+  const load = result?.scope === scope ? result : null;
+  const snapshot = load?.snapshot;
   const current = snapshot?.latest;
+  const quote = current ? priceQuote(current.modal, te[crop], te.rupees, te.unit, crop) : null;
   const today = indiaDay();
+  const busy = mandi ? load?.busy ?? true : marketsLoading;
 
   const refresh = useCallback(async () => {
     if (!mandi) return;
     const run = ++request.current;
-    setBusy(true);
-    setFailed(false);
-    const cached = await readCache<CachedSnapshot>(key);
-    if (request.current !== run) return;
-    if (cached) setResult({ key, snapshot: cached });
-    try {
-      const data = await marketSnapshot(crop, mandi);
-      if (request.current !== run) return;
-      const latest = { ...data, updatedAt: new Date().toISOString() };
-      setResult({ key, snapshot: latest });
-      await writeCache(key, latest).catch(console.warn);
-    } catch {
-      if (request.current === run) setFailed(true);
-    } finally {
-      if (request.current === run) setBusy(false);
-    }
-  }, [crop, key, mandi]);
+    const pending = { scope, source: 'saved' as const, busy: true, failed: false };
+    setResult((previous) => ({
+      ...pending, snapshot: previous?.scope === scope ? previous.snapshot : null,
+    }));
+    await loadMarketPrice({
+      read: () => readCache<CachedSnapshot>(key),
+      fetch: () => marketSnapshot(crop, mandi),
+      isCurrent: () => request.current === run,
+      showSaved: (cached) => setResult((previous) => ({
+        ...pending, snapshot: (previous?.scope === scope ? previous.snapshot : null) ?? cached,
+      })),
+      showOnline: (data) => setResult({ scope, snapshot: data, source: 'online', busy: false, failed: false }),
+      showError: () => setResult((previous) => ({
+        ...pending, snapshot: previous?.scope === scope ? previous.snapshot : null, busy: false, failed: true,
+      })),
+      save: (data) => writeCache(key, data),
+    });
+  }, [crop, key, mandi, scope]);
 
-  useEffect(() => {
-    ++request.current;
-    setResult(null);
-    setBusy(false);
-    setFailed(false);
-  }, [cacheVersion, key]);
-  useFocusEffect(useCallback(() => { void refresh(); return () => { ++request.current; }; }, [refresh]));
+  useFocusEffect(useCallback(() => {
+    void refresh();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refresh();
+    });
+    return () => {
+      subscription.remove();
+      ++request.current;
+    };
+  }, [refresh]));
 
   function refreshAll() { void refreshMarkets(); void refresh(); }
 
@@ -65,31 +74,33 @@ export default function Prices() {
     <View style={styles.priceGlass}>
       <Image style={styles.fillImage} source={farmPhotos.sunset} resizeMode="cover" blurRadius={14} accessible={false} />
       <LinearGradient colors={['rgba(18,34,19,0.61)', 'rgba(10,28,15,0.92)']} style={StyleSheet.absoluteFill} />
-      {current ? <>
+      {current && quote ? <>
         <Text style={styles.heroLabel}>{current.date === today ? t.todayPrice : t.previousPrice}</Text>
         <View style={row}>
-          <Text style={styles.price}>₹{formatNumber(current.modal)}</Text>
+          <Text style={styles.price}>₹{quote.amount}</Text>
           <IconButton icon="volume-high" accent label={t.listen} onPress={() => {
-            void speak(`${te[crop]} ${te.unit} ${formatNumber(current.modal)} ${te.rupees}`, 'te', [crop, 'per-quintal', ...numberClips(current.modal), 'rupees']);
+            void speak(quote.speech, 'te', quote.clips);
           }} />
         </View>
-        <Text style={styles.heroLabel}>{t.unit} · {prettyDay(current.date, locale)}</Text>
+        <Text style={styles.heroLabel}>{t.unit} · {t.reportedOn} {prettyDay(current.date, locale, true)}</Text>
       </> : <View style={row}>
         <View style={styles.priceIcon}><Icon name="pricetag-outline" color={colors.forest} /></View>
-        <Text style={styles.emptyPrice} accessibilityLiveRegion="polite">{busy ? t.loading : mandi ? t.noPrices : t.noMarkets}</Text>
+        <Text style={styles.emptyPrice} accessibilityLiveRegion="polite">{busy ? t.loading : load?.failed || (!mandi && marketsFailed) ? t.priceUnavailable : mandi ? t.noPrices : t.noMarkets}</Text>
       </View>}
+      {snapshot && <Text style={styles.heroLabel} accessibilityLiveRegion="polite">
+        {load?.source === 'saved' ? t.savedPrices : t.pricesChecked} · {prettyTime(snapshot.updatedAt, locale)}
+      </Text>}
     </View>
   </>;
 
   return <Page brand={t.brand} title={t.prices} refreshing={busy} onRefresh={refreshAll} header={header}
     headerAction={<Image source={farmPhotos[crop]} style={styles.cropAvatar} resizeMode="cover" accessible={false} />}>
     <CropChips crop={crop} onChange={(nextCrop) => setSelection({ crop: nextCrop, mandi: nextCrop === crop ? mandi : null })} />
-    {(failed || marketsFailed) && <Card>
-      <Copy>{snapshot ? t.offline : t.unavailable}</Copy>
+    {(load?.failed || marketsFailed) && <Card>
+      <Copy>{load?.failed && snapshot ? t.offline : t.unavailable}</Copy>
       <Button label={t.retry} kind="secondary" icon="refresh" onPress={refreshAll} />
     </Card>}
     {snapshot && <>
-      <Note>{t.lastUpdated} · {prettyTime(snapshot.updatedAt, locale)}</Note>
       <Card>
         <View style={styles.historyArt}>
           <Image source={farmPhotos.field} style={styles.fillImage} resizeMode="cover" accessible={false} />
