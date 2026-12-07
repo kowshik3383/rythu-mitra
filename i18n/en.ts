@@ -6,6 +6,7 @@ export const en = {
   selectCrop: 'Crop', selectMandi: 'Mandi', chilli: 'Chilli', cotton: 'Cotton', chooseMandi: 'Choose a mandi',
   noMarkets: 'No mandis available yet. Connect to load mandi prices.',
   todayPrice: 'Today’s modal price', previousPrice: 'Last reported modal price', unit: 'per quintal',
+  reportedOn: 'Reported on', savedPrices: 'Saved copy checked', pricesChecked: 'Prices checked', priceUnavailable: 'Prices unavailable',
   priceHistory: 'Last 30 days', forecast: '7-day forecast', estimate: 'Estimate only. Actual prices can change.',
   range: 'Estimated range', pastBand: 'Shaded area shows the estimated range.', noForecast: 'More reported prices are needed for an estimate.',
   noHistory: 'No prices reported in the last 30 days.', noPrices: 'No reported price for this selection yet.', lastUpdated: 'Last updated',

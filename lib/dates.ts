@@ -9,8 +9,8 @@ export function dayOffset(day: string, amount: number) {
   return value.toISOString().slice(0, 10);
 }
 
-export function prettyDay(day: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+export function prettyDay(day: string, locale: string, includeYear = false) {
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: includeYear ? 'numeric' : undefined, timeZone: 'UTC' })
     .format(new Date(`${day}T00:00:00Z`));
 }
 
