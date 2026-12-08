@@ -159,7 +159,17 @@ Deno.serve(async (request) => {
   try {
     acquired = checked(await db.rpc('try_mandi_job', { job_name: mode, job_owner: owner }));
     if (!acquired) return Response.json({ mode, skipped: 'lease held' });
-    const work = mode === 'daily' ? await daily(db) : { receipts: await settleReceipts(db) };
+    let work: Awaited<ReturnType<typeof daily>> | { receipts: number };
+    if (mode === 'daily') {
+      const imported = await daily(db);
+      work = imported;
+      if (imported.prices > 0) {
+        checked(await db.from('mandi_job_runs').update({ last_successful_import_at: new Date().toISOString() })
+          .eq('job', mode).eq('owner', owner));
+      }
+    } else {
+      work = { receipts: await settleReceipts(db) };
+    }
     const sentToExpo = await sendPushes(db, deadline);
     outcome = 'ok';
     console.log(JSON.stringify({ mode, ...work, sentToExpo }));
