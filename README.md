@@ -48,6 +48,40 @@ Open [Android offline preview builds](https://github.com/kowshik3383/rythu-mitra
 - The alert outbox records matches even if push is off. Expo sends are capped at 100 per request. The receipts job checks tickets after at least 15 minutes, removes tokens reported as `DeviceNotRegistered` and drains queued sends. A successful receipt means Expo passed the message to the platform push service. A timed-out or ambiguous send is recorded and left unretried to reduce duplicate notifications. Expo/FCM may still deliver a duplicate on rare occasions. Events expire after 90 days, rates after 365 days and old forecast rows after 10 days.
 - At pilot scale, Agmarknet, Supabase Free, FCM and Expo Push can run without a monthly service bill. Normal mobile data can apply. Monitor Supabase database size, Edge invocation and CPU usage, egress, and any project pausing. The default scheduling uses about 3,000 function invocations per month before manually triggered runs. Check `mandi_job_runs`, Edge logs, `cron.job_run_details`, `net._http_response` during its retention window, and alert delivery/error counts. Check Expo and GitHub usage dashboards before increasing scope.
 
+### Check the import and alert outbox
+
+Run these read-only queries in the Supabase SQL editor with operator access:
+
+```sql
+select job, last_successful_import_at, started_at, finished_at, outcome
+from public.mandi_job_runs
+order by job;
+
+select status, error_code, count(*) as events
+from public.alert_events
+where sent_at >= now() - interval '24 hours'
+group by status, error_code
+order by status, error_code;
+```
+
+The daily import timestamp is set when the job processes at least one valid price row and finishes alert matching. A later push failure can mark the run `error` while preserving that import timestamp. Check the latest market reporting date separately for freshness. Older installations show an empty import timestamp until their next successful import. Alert History shows each alert's delivery state on the phone.
+
+Run the replay and notification-eligibility fixture against a disposable local database with the migrations applied:
+
+```sh
+psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' \
+  -v ON_ERROR_STOP=1 -f tests/mandi-alerts.sql
+```
+
+After `npm ci`, exercise the Edge handler with stubbed Agmarknet, Supabase and Expo responses:
+
+```sh
+deno run --node-modules-dir=manual --cached-only --allow-env \
+  --allow-read=supabase/functions/ingest-forecast-push tests/mandi-push.fixture.mjs
+```
+
+The fixture denies runtime network access and simulates both a rejected push and a timeout.
+
 Official references: [Agmarknet](https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi) · [Supabase scheduling](https://supabase.com/docs/guides/functions/schedule-functions) · [Supabase pricing](https://supabase.com/pricing) · [Expo push setup](https://docs.expo.dev/push-notifications/push-notifications-setup/) · [Expo push tickets and receipts](https://docs.expo.dev/push-notifications/sending-notifications/) · [Expo plans](https://expo.dev/pricing)
 
 ## Voice and release checks
