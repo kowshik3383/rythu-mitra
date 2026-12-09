@@ -22,6 +22,8 @@ Android farmer-support app built with Expo, TypeScript and Expo Router. Telugu i
 
 Open [Android offline preview builds](https://github.com/kowshik3383/rythu-mitra/actions/workflows/android-preview.yml), select a successful run, and download `rythu-mitra-android-preview` from Artifacts. Extract the ZIP and install `rythu-mitra-android-preview.apk`. It is a standalone preview with a separate Android app ID and a test signing key. Use it to test navigation, Telugu audio, camera/gallery and offline scanning. Live prices, alerts and push require the connected build below.
 
+For the Warangal pilot, use the [operator runbook and physical-phone checklist](PILOT_RUNBOOK.md).
+
 ## Run on Android
 
 1. Use Node 22.13+ and run `npm ci`. Copy `.env.example` to `.env`. Set the Supabase project URL and its **publishable** key. Leave server secrets on Supabase.
